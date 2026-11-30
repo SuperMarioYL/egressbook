@@ -7,6 +7,7 @@ import (
 	"io"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/SuperMarioYL/egressbook/internal/model"
 )
@@ -51,12 +52,22 @@ func Terminal(w io.Writer, l *model.Ledger) {
 	for i := 0; i < limit; i++ {
 		it := items[i]
 		fmt.Fprintf(w, "  %-19s %-11s %-14s %-14s %10d  %s:%d\n",
-			it.Timestamp.Format("2006-01-02 15:04"), it.Harness, string(it.Kind), trunc(it.DestProvider, 14), it.Bytes,
+			stamp(it.Timestamp), it.Harness, string(it.Kind), trunc(it.DestProvider, 14), it.Bytes,
 			trunc(baseName(it.Evidence.File), 30), it.Evidence.Line)
 	}
 	if l.Signature != nil {
 		fmt.Fprintf(w, "\nsignature: %s content_sha256=%s\n", l.Signature.Algorithm, l.Signature.ContentSHA)
 	}
+}
+
+// stamp renders an item timestamp. A log record that carries no parseable
+// timestamp keeps the zero time and is shown as unknown instead of as a
+// plausible date it never had.
+func stamp(t time.Time) string {
+	if t.IsZero() {
+		return "time unknown"
+	}
+	return t.Format("2006-01-02 15:04")
 }
 
 func trunc(s string, n int) string {

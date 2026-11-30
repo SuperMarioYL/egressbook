@@ -24,6 +24,36 @@ func TestShortFileKeepsFileName(t *testing.T) {
 	}
 }
 
+// TestRenderUnknownTimestamp: an item whose log record carried no parseable
+// timestamp must render as unknown, not as a plausible date.
+func TestRenderUnknownTimestamp(t *testing.T) {
+	led := &model.Ledger{
+		GeneratedAt: time.Now().UTC(),
+		Source:      "host",
+		Harnesses:   []model.Coverage{{Harness: "zcode", SessionsFound: 1, SessionsParsed: 1}},
+		Items: []model.EgressItem{{
+			Harness:      "zcode",
+			Kind:         model.KindUserMessage,
+			DestProvider: "Zhipu (GLM)",
+			Bytes:        5,
+			Evidence:     model.Locator{File: "/home/u/.zcode/cli/rollout/a.jsonl", Line: 2, Offset: 41, Length: 120},
+		}},
+	}
+	var term bytes.Buffer
+	Terminal(&term, led)
+	if !strings.Contains(term.String(), "time unknown") {
+		t.Errorf("terminal table does not label the unrecorded timestamp:\n%s", term.String())
+	}
+
+	var page bytes.Buffer
+	if err := HTML(&page, led); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(page.String(), "time unknown") {
+		t.Error("HTML report does not label the unrecorded timestamp")
+	}
+}
+
 // TestHTMLReportEvidenceNamesTheFile checks the rendered artifact, not just the
 // helper: the shareable report's evidence column must identify the log file.
 func TestHTMLReportEvidenceNamesTheFile(t *testing.T) {

@@ -117,7 +117,7 @@ func HTML(w io.Writer, l *model.Ledger) error {
 	sort.Slice(items, func(i, j int) bool { return items[i].Timestamp.After(items[j].Timestamp) })
 	for _, it := range items {
 		data.Items = append(data.Items, itemRow{
-			Timestamp:    it.Timestamp.Format("2006-01-02 15:04"),
+			Timestamp:    stamp(it.Timestamp),
 			Harness:      it.Harness,
 			Kind:         string(it.Kind),
 			DestProvider: it.DestProvider,

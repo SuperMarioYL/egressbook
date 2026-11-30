@@ -9,7 +9,7 @@
 <a href="https://github.com/SuperMarioYL/egressbook/actions"><img src="https://img.shields.io/github/actions/workflow/status/SuperMarioYL/egressbook/ci.yml?style=flat-square&label=CI" alt="CI" /></a>
 <a href="https://github.com/SuperMarioYL/egressbook/releases"><img src="https://img.shields.io/badge/Go-1.24+-00ADD8?style=flat-square&logo=go&logoColor=white" alt="Go" /></a>
 <a href="https://github.com/SuperMarioYL/egressbook/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-58A6FF?style=flat-square" alt="License" /></a>
-<a href="https://github.com/SuperMarioYL/egressbook/releases"><img src="https://img.shields.io/badge/version-0.2.0-58A6FF?style=flat-square" alt="Version" /></a>
+<a href="https://github.com/SuperMarioYL/egressbook/releases"><img src="https://img.shields.io/badge/version-0.3.0-58A6FF?style=flat-square" alt="Version" /></a>
 
 <br/>
 <br/>
@@ -123,9 +123,9 @@ egressbook diff --since 2w
 
 ## 路线图
 
-- [ ] v0.2 — Cursor `state.vscdb` 解析器；跨机器的签名导出持久身份
-- [ ] v0.2 — `--redact` HTML 导出模式（路径/主机名脱敏，便于分享）
-- [ ] v0.3 — 策略 diff 包：面向安全审查周期的签名「变化」工件
+- [ ] 下一个 — Cursor `state.vscdb` 解析器；跨机器的签名导出持久身份
+- [ ] 下一个 — `--redact` HTML 导出模式（路径/主机名脱敏，便于分享）
+- [ ] 下一个 — 策略 diff 包：面向安全审查周期的签名「变化」工件
 - [ ] 欢迎提想法——开个 issue
 
 <div align="center">

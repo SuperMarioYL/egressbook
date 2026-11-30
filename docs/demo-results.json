@@ -15,7 +15,9 @@
         "egressbook",
         "ledger",
         "--home",
-        "demo-home"
+        "demo-home",
+        "--out",
+        "ledger.json"
       ],
       "exit": 0
     },
@@ -35,7 +37,7 @@
         "egressbook",
         "diff",
         "--since",
-        "1w",
+        "26w",
         "--home",
         "demo-home"
       ],
@@ -76,6 +78,6 @@
       "claude-code: model provider is not recorded per-session in the log"
     ]
   },
-  "version": "0.2.0",
-  "recorded_at": "2026-10-25T19:20:00Z"
+  "version": "0.3.0",
+  "recorded_at": "2026-11-30T18:45:00Z"
 }

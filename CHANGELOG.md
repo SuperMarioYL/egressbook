@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.3.0 — 2026-12-01
+
+Correctness release: five defects found by reading the shipped v0.2.0 source,
+each reproduced against a synthetic home with the released binary.
+
+- a log subdirectory the traversal cannot read is now reported as a coverage gap
+  instead of silently shrinking the session count (an unreadable `rollout/locked`
+  dir was dropped with no annotation and exit 0)
+- a record with no parseable timestamp is labelled `time unknown` and left out of
+  every `--since` window instead of being stamped with the scan clock — untimed
+  egress was being reported as brand new by `diff --since`
+- `ledger --out` / `report` fail with the real error when the signing key cannot
+  be loaded or created, instead of exiting 0 after saving an unsigned ledger that
+  `verify` rejects
+- every evidence locator now carries the byte offset and length of its source log
+  line; both were emitted as `0`, which is also the legitimate offset of line 1
+- `diff` prints its sections in sorted order, so the same pair of ledgers always
+  produces the same report instead of a map-iteration-dependent ordering
+
 ## 0.2.0 — 2026-10-26
 
 Correctness release: five defects found by reading the shipped v0.1.0 source,

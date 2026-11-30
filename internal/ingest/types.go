@@ -25,6 +25,8 @@ type RawEvent struct {
 	Model     string
 	Source    string // absolute path of the log line
 	Line      int
+	Offset    int64 // byte offset of that line inside Source
+	Length    int   // byte length of that line, excluding the trailing newline
 }
 
 // DiscoverResult reports what exists on this machine.
@@ -69,7 +71,14 @@ func Discover(harness, dir string) DiscoverResult {
 		return res
 	}
 	_ = filepath.Walk(dir, func(path string, info os.FileInfo, err error) error {
-		if err != nil || info == nil {
+		if err != nil {
+			// An entry we cannot read is a coverage fact, not a silent skip: a
+			// dropped subdirectory would silently shrink the session count and
+			// make the ledger claim completeness it never verified.
+			res.Gaps = append(res.Gaps, fmt.Sprintf("%s: cannot read: %v", path, err))
+			return nil
+		}
+		if info == nil {
 			return nil
 		}
 		if !info.IsDir() && strings.HasSuffix(path, ext) && !strings.HasSuffix(path, ".probe.yaml") {

@@ -3,6 +3,7 @@ package report
 import (
 	"fmt"
 	"io"
+	"sort"
 
 	"github.com/SuperMarioYL/egressbook/internal/model"
 )
@@ -42,6 +43,12 @@ func ComputeDiff(from, to *model.Ledger) Diff {
 			d.NewKinds = append(d.NewKinds, string(k))
 		}
 	}
+	// The three sections are assembled from map iteration, whose order Go
+	// randomizes: sort them so the same pair of ledgers always prints the same
+	// diff (the command exists to be diffed and re-read).
+	sort.Strings(d.NewDestinations)
+	sort.Strings(d.NewKinds)
+	sort.Strings(d.ProviderDeltas)
 	return d
 }
 

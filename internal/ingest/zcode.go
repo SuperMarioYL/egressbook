@@ -60,9 +60,13 @@ func ParseZcode(path string) ([]RawEvent, []string, error) {
 	sc := bufio.NewScanner(f)
 	sc.Buffer(make([]byte, 0, 1024*1024), 16*1024*1024)
 	line := 0
+	var off int64
+	untimed := 0
 	for sc.Scan() {
 		line++
 		row := sc.Bytes()
+		lineOffset, lineLength := off, len(row)
+		off += int64(len(row)) + 1
 		if len(strings.TrimSpace(string(row))) == 0 {
 			continue
 		}
@@ -71,12 +75,16 @@ func ParseZcode(path string) ([]RawEvent, []string, error) {
 			gaps = append(gaps, fmt.Sprintf("%s:%d unparseable line: %v", filepath.Base(path), line, err))
 			continue
 		}
-		ts := time.Now().UTC()
+		// A record whose timestamp is absent or unparseable keeps the zero
+		// time (reported as "time unknown") instead of borrowing the scan
+		// clock, which would place the egress in the present.
+		ts := time.Time{}
 		if rec.CompletedAt != "" {
 			if t, err := time.Parse(time.RFC3339Nano, rec.CompletedAt); err == nil {
 				ts = t
 			}
 		}
+		evStart := len(events)
 		dest := rec.Model.ProviderID
 		if dest == "" {
 			dest = "zcode:" + rec.Model.ModelID
@@ -89,7 +97,7 @@ func ParseZcode(path string) ([]RawEvent, []string, error) {
 				Timestamp: ts, Harness: "zcode", SessionID: sessionID,
 				Kind: model.KindSystemPrompt, Text: sys.Text,
 				Provider: dest, Model: rec.Model.ModelID,
-				Source: path, Line: line,
+				Source: path, Line: line, Offset: lineOffset, Length: lineLength,
 			})
 		}
 		for _, msg := range rec.Request.Body.Messages {
@@ -109,13 +117,19 @@ func ParseZcode(path string) ([]RawEvent, []string, error) {
 					Timestamp: ts, Harness: "zcode", SessionID: sessionID,
 					Kind: kind, Text: blk.Text,
 					Provider: dest, Model: rec.Model.ModelID,
-					Source: path, Line: line,
+					Source: path, Line: line, Offset: lineOffset, Length: lineLength,
 				})
 			}
+		}
+		if ts.IsZero() && len(events) > evStart {
+			untimed++
 		}
 	}
 	if err := sc.Err(); err != nil {
 		gaps = append(gaps, fmt.Sprintf("%s: scan error: %v", filepath.Base(path), err))
+	}
+	if untimed > 0 {
+		gaps = append(gaps, fmt.Sprintf("%s: %d record(s) carry no parseable timestamp; shown as time unknown", filepath.Base(path), untimed))
 	}
 	return events, gaps, nil
 }

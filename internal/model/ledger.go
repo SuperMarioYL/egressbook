@@ -33,7 +33,9 @@ const (
 var AllItemKinds = []ItemKind{KindSystemPrompt, KindUserMessage, KindFileContent, KindCodeSnippet, KindToolResult, KindGitArtifact}
 
 // Locator points back into the raw session log so a reviewer can verify
-// every ledger item against its source bytes.
+// every ledger item against its source bytes. Offset and Length delimit the
+// log line that carries the payload (byte span, excluding the newline): the
+// payload text itself is format-escaped inside that line.
 type Locator struct {
 	File   string `json:"file"`
 	Line   int    `json:"line"`

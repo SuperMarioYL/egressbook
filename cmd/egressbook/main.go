@@ -20,7 +20,7 @@ import (
 	"github.com/SuperMarioYL/egressbook/internal/report"
 )
 
-var version = "0.2.0"
+var version = "0.3.0"
 
 func main() {
 	root := &cobra.Command{
@@ -61,7 +61,10 @@ func main() {
 		Use:   "ledger",
 		Short: "build the signed disclosure ledger and print the destination map",
 		RunE: func(cmd *cobra.Command, args []string) error {
-			led := buildSigned(home, dataDirOf(), nil)
+			led, err := buildSigned(home, dataDirOf(), nil)
+			if err != nil {
+				return err
+			}
 			report.Terminal(os.Stdout, led)
 			if ledgerOut != "" {
 				if err := saveLedger(led, ledgerOut); err != nil {
@@ -79,7 +82,10 @@ func main() {
 		Use:   "report",
 		Short: "render the self-contained HTML disclosure report",
 		RunE: func(cmd *cobra.Command, args []string) error {
-			led := buildSigned(home, dataDirOf(), nil)
+			led, err := buildSigned(home, dataDirOf(), nil)
+			if err != nil {
+				return err
+			}
 			f, err := os.Create(htmlOut)
 			if err != nil {
 				return err
@@ -118,8 +124,8 @@ func main() {
 					return err
 				}
 				cut := time.Now().Add(-dur)
-				recent := buildSigned(home, dataDirOf(), &cut)
-				older := buildBefore(home, cut)
+				recent := collectLedger(home, &cut, nil)
+				older := collectLedger(home, nil, &cut)
 				report.PrintDiff(os.Stdout, report.ComputeDiff(older, recent))
 				return nil
 			default:
@@ -226,20 +232,30 @@ func hostname() string {
 	return h
 }
 
-func buildSigned(home, keyDir string, since *time.Time) *model.Ledger {
+// collectLedger builds an unsigned ledger over the events at or after since
+// (nil = no lower bound) and strictly before before (nil = no upper bound).
+func collectLedger(home string, since, before *time.Time) *model.Ledger {
 	events, cov, _, gaps := collect(home)
 	events = filterSince(events, since)
-	led := analyze.BuildLedger(hostname(), events, cov, gaps)
-	if key, err := model.LoadOrCreateKey(keyDir); err == nil {
-		_ = led.Sign(key)
+	if before != nil {
+		events = filterBefore(events, *before)
 	}
-	return led
+	return analyze.BuildLedger(hostname(), events, cov, gaps)
 }
 
-func buildBefore(home string, cut time.Time) *model.Ledger {
-	events, cov, _, gaps := collect(home)
-	events = filterBefore(events, cut)
-	return analyze.BuildLedger(hostname(), events, cov, gaps)
+// buildSigned builds the ledger and attaches the machine signature. A key that
+// cannot be loaded/created or a failed signature is an error: an unsigned
+// ledger must never be presented or saved as the signed artifact.
+func buildSigned(home, keyDir string, since *time.Time) (*model.Ledger, error) {
+	led := collectLedger(home, since, nil)
+	key, err := model.LoadOrCreateKey(keyDir)
+	if err != nil {
+		return led, fmt.Errorf("cannot load or create the signing key in %s: %w", keyDir, err)
+	}
+	if err := led.Sign(key); err != nil {
+		return led, fmt.Errorf("cannot sign the ledger with the key in %s: %w", keyDir, err)
+	}
+	return led, nil
 }
 
 func saveLedger(l *model.Ledger, path string) error {

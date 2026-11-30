@@ -40,10 +40,96 @@ func TestCollectReportsMissingHarnessGap(t *testing.T) {
 	}
 
 	// The same gaps must reach the ledger's coverage rows.
-	led := buildSigned(home, filepath.Join(home, ".egressbook"), nil)
+	led, err := buildSigned(home, filepath.Join(home, ".egressbook"), nil)
+	if err != nil {
+		t.Fatalf("buildSigned: %v", err)
+	}
 	for _, c := range led.Harnesses {
 		if c.Harness == "codex" && len(c.Gaps) == 0 {
 			t.Errorf("ledger coverage for codex carries no gaps: %+v", c)
+		}
+	}
+}
+
+// TestBuildSignedReportsKeyError: a key that cannot be created must fail the
+// command, not produce a silently unsigned artifact that `verify` rejects.
+func TestBuildSignedReportsKeyError(t *testing.T) {
+	home := t.TempDir()
+	zdir := filepath.Join(home, ".zcode", "cli", "rollout")
+	if err := os.MkdirAll(zdir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	sample, err := os.ReadFile(filepath.Join("..", "..", "testdata", "samples", "zcode_sample.jsonl"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(zdir, "model-io-sess-test.jsonl"), sample, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	blocked := filepath.Join(home, "not-a-dir")
+	if err := os.WriteFile(blocked, []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	led, err := buildSigned(home, blocked, nil)
+	if err == nil {
+		t.Fatal("buildSigned must report the key error instead of returning an unsigned ledger")
+	}
+	if !strings.Contains(err.Error(), blocked) {
+		t.Errorf("error = %q, want it to name the key dir %q", err, blocked)
+	}
+	if led.Signature != nil {
+		t.Error("a failed signature must not leave a signature on the ledger")
+	}
+}
+
+// TestLedgerCarriesLineSpans: the item's evidence locator must carry the byte
+// span of its source log line through ledger construction and serialization.
+func TestLedgerCarriesLineSpans(t *testing.T) {
+	home := t.TempDir()
+	zdir := filepath.Join(home, ".zcode", "cli", "rollout")
+	if err := os.MkdirAll(zdir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	sample, err := os.ReadFile(filepath.Join("..", "..", "testdata", "samples", "zcode_sample.jsonl"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(zdir, "model-io-sess-test.jsonl"), sample, 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	led := collectLedger(home, nil, nil)
+	if len(led.Items) == 0 {
+		t.Fatal("expected items from the sample session")
+	}
+	var onLaterLine int
+	for _, it := range led.Items {
+		if it.Evidence.Length == 0 {
+			t.Errorf("item %+v carries an empty evidence span", it.Evidence)
+		}
+		if it.Evidence.Line > 1 {
+			onLaterLine++
+			if it.Evidence.Offset == 0 {
+				t.Errorf("item on log line %d points at offset 0", it.Evidence.Line)
+			}
+		}
+	}
+	if onLaterLine == 0 {
+		t.Fatal("expected items on a log line other than the first")
+	}
+
+	path := filepath.Join(t.TempDir(), "ledger.json")
+	if err := saveLedger(led, path); err != nil {
+		t.Fatal(err)
+	}
+	back, err := loadLedger(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := range led.Items {
+		if led.Items[i].Evidence != back.Items[i].Evidence {
+			t.Errorf("evidence %d did not round-trip: %+v vs %+v", i, led.Items[i].Evidence, back.Items[i].Evidence)
 		}
 	}
 }

@@ -9,7 +9,7 @@
 <a href="https://github.com/SuperMarioYL/egressbook/actions"><img src="https://img.shields.io/github/actions/workflow/status/SuperMarioYL/egressbook/ci.yml?style=flat-square&label=CI" alt="CI" /></a>
 <a href="https://github.com/SuperMarioYL/egressbook/releases"><img src="https://img.shields.io/badge/Go-1.24+-00ADD8?style=flat-square&logo=go&logoColor=white" alt="Go" /></a>
 <a href="https://github.com/SuperMarioYL/egressbook/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-58A6FF?style=flat-square" alt="License" /></a>
-<a href="https://github.com/SuperMarioYL/egressbook/releases"><img src="https://img.shields.io/badge/version-0.2.0-58A6FF?style=flat-square" alt="Version" /></a>
+<a href="https://github.com/SuperMarioYL/egressbook/releases"><img src="https://img.shields.io/badge/version-0.3.0-58A6FF?style=flat-square" alt="Version" /></a>
 
 <br/>
 <br/>
@@ -123,9 +123,9 @@ A disclosure tool must never overclaim. egressbook labels what the logs can and 
 
 ## Roadmap
 
-- [ ] v0.2 — Cursor `state.vscdb` parser; persistent identity for signed exports across machines
-- [ ] v0.2 — `--redact` HTML export mode (path/hostname scrubbing for sharing)
-- [ ] v0.3 — policy diff packs: signed "what changed" artifacts for security review cycles
+- [ ] next — Cursor `state.vscdb` parser; persistent identity for signed exports across machines
+- [ ] next — `--redact` HTML export mode (path/hostname scrubbing for sharing)
+- [ ] next — policy diff packs: signed "what changed" artifacts for security review cycles
 - [ ] ideas welcome — open an issue
 
 <div align="center">

@@ -60,7 +60,7 @@ func BuildLedger(source string, events []ingest.RawEvent, coverage []model.Cover
 			DestProvider: display,
 			DestModel:    ev.Model,
 			Bytes:        int64(len(ev.Text)),
-			Evidence:     model.Locator{File: ev.Source, Line: ev.Line},
+			Evidence:     model.Locator{File: ev.Source, Line: ev.Line, Offset: ev.Offset, Length: ev.Length},
 		})
 	}
 	cov := make([]model.Coverage, len(coverage))
