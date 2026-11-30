@@ -45,8 +45,8 @@
         "zh": "覆盖度诚实"
       },
       "body": {
-        "en": "ZCode logs carry full outbound request bodies; Codex records provider, instructions and tool outputs; Claude Code logs omit the system prompt and per-session provider — egressbook prints those as explicit gaps instead of guessing.",
-        "zh": "ZCode 日志记录完整出站请求体；Codex 记录厂商、指令与工具输出；Claude Code 日志不含系统提示词与每会话厂商——egressbook 把这些打印成显式缺口，而不是猜测。"
+        "en": "ZCode logs carry full outbound request bodies; Codex records provider, instructions and tool outputs; Claude Code logs omit the system prompt and per-session provider — egressbook prints those as explicit gaps instead of guessing. Records with no parseable timestamp, and log directories it cannot read, are labelled the same way.",
+        "zh": "ZCode 日志记录完整出站请求体；Codex 记录厂商、指令与工具输出；Claude Code 日志不含系统提示词与每会话厂商——egressbook 把这些打印成显式缺口，而不是猜测。没有可解析时间戳的记录、以及读取不到的日志目录，也同样如实标注。"
       }
     },
     {
@@ -76,28 +76,28 @@
         "body": "Detects agent logs and reports per-harness coverage",
         "image": "/assets/scan-dark.svg",
         "command": "egressbook scan --home demo-home",
-        "output": "zcode        sessions: found=1 parsed=1\ncodex        sessions: found=1 parsed=1\nclaude-code  sessions: found=1 parsed=1\n      gap: claude-code: system prompt is harness-side and not written to session logs\n      gap: claude-code: model provider is not recorded per-session in the log"
+        "output": "zcode        sessions: found=1 parsed=1\ncodex        sessions: found=1 parsed=1\nclaude-code  sessions: found=1 parsed=1\n      gap: claude-code: system prompt is harness-side and not written to session logs (bytes not provable from disk)\n      gap: claude-code: model provider is not recorded per-session in the log; destination shown as harness name"
       },
       {
         "label": "ledger",
         "body": "Signed, destination-mapped disclosure ledger",
         "image": "/assets/ledger-dark.svg",
-        "command": "egressbook ledger --home demo-home",
-        "output": "DESTINATION MAP (outbound bytes by provider)\n  Zhipu (GLM)            240 bytes\n  OpenAI                 154 bytes\n  Anthropic (Claude)       63 bytes\nsignature: ed25519 content_sha256=6156ee55…"
+        "command": "egressbook ledger --home demo-home --out ledger.json",
+        "output": "DESTINATION MAP (outbound bytes by provider)\n  Zhipu (GLM)            240 bytes\n  OpenAI                 154 bytes\n  Anthropic (Claude)       63 bytes\nsignature: ed25519 content_sha256=9be76a1a…"
       },
       {
         "label": "diff",
-        "body": "What changed in what leaves, last week",
+        "body": "What changed in what leaves, sample home split at 26 weeks",
         "image": "/assets/diff-dark.svg",
-        "command": "egressbook diff --home demo-home --since 1w",
-        "output": "NEW DESTINATIONS\n  + Zhipu (GLM) (+240 bytes, new destination)\nNEW PAYLOAD KINDS\n  + git_artifact"
+        "command": "egressbook diff --home demo-home --since 26w",
+        "output": "items: 3 → 8\n\nNEW DESTINATIONS\n  + Anthropic (Claude) (+63 bytes, new destination)\n  + Zhipu (GLM) (+240 bytes, new destination)\n\nNEW PAYLOAD KINDS\n  + git_artifact\n\nDESTINATION DELTAS\n  ~ OpenAI 154 → 0 bytes (destination gone)"
       },
       {
         "label": "verify",
         "body": "Any edit after signing fails",
         "image": "/assets/verify-dark.svg",
         "command": "egressbook verify ledger.json",
-        "output": "signature OK (ed25519, content_sha256=6156ee55…, 11 items)"
+        "output": "signature OK (ed25519, content_sha256=9be76a1a…, 11 items)"
       }
     ]
   },
@@ -129,7 +129,7 @@
   },
   "limitations": [
     "The ledger reconstructs everything logged, not everything sent — channels absent from local logs cannot be attested and are labeled as gaps.",
-    "v0.2 ships parsers for ZCode, Codex, and Claude Code session logs; Cursor support is on the roadmap.",
+    "v0.3 ships parsers for ZCode, Codex, and Claude Code session logs; Cursor support is on the roadmap.",
     "Classification of file_content / code_snippet uses conservative path-and-fence heuristics; borderline blocks may be labeled user_message."
   ],
   "scene": {
